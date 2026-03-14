@@ -1,10 +1,18 @@
-
 import React, { useState, useCallback } from 'react';
 import { SlideContent, DesignConfig } from './types';
 import { INITIAL_SLIDES, INITIAL_DESIGN } from './constants';
 import SlidePreview from './components/SlidePreview';
 import Sidebar from './components/Sidebar';
-import { ChevronRight, ChevronLeft, Layout, Share2, Layers } from 'lucide-react';
+import { 
+  ChevronRight, 
+  ChevronLeft, 
+  Layout, 
+  Share2, 
+  Layers,
+  Plus,
+  Minus,
+  ZoomIn
+} from 'lucide-react';
 import * as htmlToImage from 'html-to-image';
 
 const App: React.FC = () => {
@@ -51,13 +59,12 @@ const App: React.FC = () => {
     }
 
     try {
-      // إعدادات التصوير المحسنة
+      // تحسين إعدادات التصوير
       const options = {
         quality: 1,
         pixelRatio: 2,
         cacheBust: true,
         backgroundColor: '#ffffff',
-        // نحدد الأبعاد بدقة لمنع التشويه
         width: 540,
         height: 720,
         style: {
@@ -68,29 +75,22 @@ const App: React.FC = () => {
         },
       };
 
-      // 1. التأكد من جاهزية الخطوط
+      // التأكد من جاهزية الخطوط
       if (document.fonts) {
         await document.fonts.ready;
       }
-      
-      // 2. انتظار رندر أخير
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      // 3. الخدعة التقنية: استدعاء أولي لتحميل الموارد في ذاكرة المكتبة
-      try {
-        await htmlToImage.toPng(slideElement, options);
-      } catch (e) {
-        console.warn("First attempt failed, retrying...", e);
-      }
 
-      // 4. الاستدعاء الفعلي والنهائي
+      // انتظار رندر أخير
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      // الاستدعاء الفعلي
       const dataUrl = await htmlToImage.toPng(slideElement, options);
-      
+
       if (!dataUrl || dataUrl.length < 100) {
         throw new Error("بيانات الصورة الناتجة فارغة أو تالفة");
       }
 
-      // 5. إنشاء رابط التحميل
+      // إنشاء رابط التحميل
       const link = document.createElement('a');
       link.download = `carousel-${activeSlide.mainTitle || 'slide'}-${Date.now()}.png`;
       link.href = dataUrl;
@@ -100,10 +100,9 @@ const App: React.FC = () => {
 
     } catch (err: any) {
       console.error('Download Error Detailed:', err);
-      
-      // تحليل الخطأ بدقة بدلاً من إظهار [object Object]
+
       let errorMessage = "خطأ تقني غير معروف";
-      
+
       if (err instanceof Error) {
         errorMessage = err.message;
       } else if (typeof err === 'string') {
@@ -116,7 +115,6 @@ const App: React.FC = () => {
         }
       }
 
-      // رسالة توضيحية للمستخدم بناءً على نوع الخطأ
       if (errorMessage.toLowerCase().includes('tainted') || errorMessage.toLowerCase().includes('security')) {
         alert("⚠️ مشكلة في الأمان: الصورة المضافة (الشعار) محمية ولا تسمح بالتحميل. يرجى إزالة الشعار أو استبداله بصورة أخرى تدعم المشاركة (CORS).");
       } else {
@@ -128,7 +126,7 @@ const App: React.FC = () => {
   return (
     <div className="app-container" dir="rtl">
       {/* Editor Sidebar */}
-      <Sidebar 
+      <Sidebar
         activeSlide={activeSlide}
         design={design}
         onUpdateContent={handleUpdateContent}
@@ -142,7 +140,7 @@ const App: React.FC = () => {
 
       {/* Main Preview Area */}
       <div className="main-preview-area">
-        {/* Top bar (Canvas style) */}
+        {/* Top bar */}
         <div className="preview-topbar no-print">
           <div className="topbar-brand">
             <div className="brand-logo-container">
@@ -159,23 +157,25 @@ const App: React.FC = () => {
 
           <div className="topbar-actions">
              <div className="navigation-controls">
-                <button 
-                  onClick={handlePrev} 
+                <button
+                  onClick={handlePrev}
                   className="nav-button"
+                  aria-label="الشريحة السابقة"
                 >
                   <ChevronRight size={20} />
                 </button>
                 <div className="slide-number-display">
                   {activeIndex + 1} / {slides.length}
                 </div>
-                <button 
-                  onClick={handleNext} 
+                <button
+                  onClick={handleNext}
                   className="nav-button"
+                  aria-label="الشريحة التالية"
                 >
                   <ChevronLeft size={20} />
                 </button>
              </div>
-             <button 
+             <button
                onClick={handleDownload}
                className="share-button"
               >
@@ -185,20 +185,22 @@ const App: React.FC = () => {
           </div>
         </div>
 
-        {/* The Slide */}
+        {/* The Slide Preview */}
         <div className="canvas-container no-print">
             <SlidePreview content={activeSlide} design={design} isActive={true} />
-            
+
             {/* Quick Navigation Floating buttons */}
-            <button 
+            <button
               onClick={handlePrev}
               className="floating-nav-button prev"
+              aria-label="الشريحة السابقة"
             >
               <ChevronRight size={32} />
             </button>
-            <button 
+            <button
               onClick={handleNext}
               className="floating-nav-button next"
+              aria-label="الشريحة التالية"
             >
               <ChevronLeft size={32} />
             </button>
@@ -220,6 +222,7 @@ const App: React.FC = () => {
                key={s.id}
                onClick={() => setActiveIndex(idx)}
                className={`strip-item ${idx === activeIndex ? 'active' : ''}`}
+               aria-label={`الشريحة ${idx + 1}`}
              >
                 <div className="strip-item-line"></div>
                 <div className="strip-item-box"></div>
