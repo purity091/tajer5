@@ -241,18 +241,8 @@ const SlidePreview: React.FC<SlidePreviewProps> = ({ content, design, isActive }
           className="poster-footer"
           style={{
             background: `linear-gradient(180deg, ${design.primaryColor}08 0%, ${design.primaryColor}15 100%)`,
-            borderTop: `2px solid ${design.primaryColor}25`,
           }}
         >
-          <span
-            className="poster-footer-left"
-            style={{
-              color: design.primaryColor,
-              opacity: 0.9,
-            }}
-          >
-            @altajer_digital
-          </span>
           <span
             className="poster-footer-right"
             style={{
@@ -260,7 +250,16 @@ const SlidePreview: React.FC<SlidePreviewProps> = ({ content, design, isActive }
               opacity: 0.9,
             }}
           >
-            منصة التاجر الرقمية
+            منصة التاجر
+          </span>
+          <span
+            className="poster-footer-left"
+            style={{
+              color: design.primaryColor,
+              opacity: 0.9,
+            }}
+          >
+            dtajer.com
           </span>
         </footer>
       </div>
